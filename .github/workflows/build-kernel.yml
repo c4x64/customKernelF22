@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison flex libssl-dev libelf-dev \
-            libxml2-utils device-tree-compiler build-essential python3 zip
+            libxml2-utils device-tree-compiler build-essential python3 zip dwarves
 
       - name: Toolchain (ZyC clang 14)
         run: |
