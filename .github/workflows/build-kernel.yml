@@ -76,7 +76,27 @@ jobs:
         with:
           name: f22-kernel-image
           if-no-files-found: error
+          include-hidden-files: true
           path: |
             src/out/arch/arm64/boot/Image
             src/out/.config
             src/out/System.map
+
+      - name: Package AnyKernel3 zip
+        working-directory: src
+        run: |
+          set -eux
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git ../anykernel
+          cp out/arch/arm64/boot/Image ../anykernel/Image
+          cd ../anykernel
+          rm -rf .git
+          sed -i 's/^device.name1=.*/device.name1=f22/' anykernel.sh
+          sed -i 's/^device.name2=.*/device.name2=SM-E225F/' anykernel.sh
+          zip -r9 ../f22-kernel-anykernel.zip . -x '*.git*'
+
+      - name: Upload AnyKernel3 zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: f22-kernel-anykernel
+          if-no-files-found: error
+          path: src/../f22-kernel-anykernel.zip
