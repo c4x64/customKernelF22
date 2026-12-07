@@ -28,6 +28,13 @@ struct timespec64 current_kernel_time64(void);
  * timespec64 based interfaces
  */
 struct timespec64 get_monotonic_coarse64(void);
+
+static inline u64 ktime_get_coarse_ns(void)
+{
+	struct timespec64 ts = get_monotonic_coarse64();
+
+	return timespec64_to_ns(&ts);
+}
 extern void getrawmonotonic64(struct timespec64 *ts);
 extern void ktime_get_ts64(struct timespec64 *ts);
 extern time64_t ktime_get_seconds(void);
