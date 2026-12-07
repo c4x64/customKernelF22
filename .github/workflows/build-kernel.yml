@@ -28,8 +28,9 @@ jobs:
             https://github.com/ZyCromerZ/Clang/releases/download/14.0.6-20250704-release/Clang-14.0.6-20250704.tar.gz
           mkdir -p "$HOME/zyc-clang"
           tar xzf /tmp/clang.tar.gz -C "$HOME/zyc-clang"
-          CLANG_BIN="$(dirname "$(find "$HOME/zyc-clang" -type f -name clang | head -1)")"
+          CLANG_BIN="$(dirname "$(find "$HOME/zyc-clang" -name clang -print -quit)")"
           echo "TC=$CLANG_BIN" >> "$GITHUB_ENV"
+          test -x "$CLANG_BIN/clang" || { echo "clang not found"; find "$HOME/zyc-clang" -maxdepth 3 | head -40; exit 1; }
           "$CLANG_BIN/clang" --version
 
       - name: Configure (defconfig + f22.config)
