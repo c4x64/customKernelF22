@@ -110,6 +110,7 @@ extern struct pid_namespace init_pid_ns;
  */
 extern struct pid *find_pid_ns(int nr, struct pid_namespace *ns);
 extern struct pid *find_vpid(int nr);
+struct pid *pidfd_get_pid(unsigned int fd, unsigned int *flags);
 
 /*
  * Lookup a PID in the hash table, and return with it's count elevated.

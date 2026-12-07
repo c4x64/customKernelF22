@@ -18,12 +18,8 @@
 #include "runtime/ksud.h"
 #include "preinit/preinit.h"
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0)
 #include <linux/fdtable.h>
 #define ksu_close_fd_compat(fd) close_fd(fd)
-#else
-#define ksu_close_fd_compat(fd) ksys_close(fd)
-#endif
 
 #define INIT_PATH "/system/bin/init"
 
