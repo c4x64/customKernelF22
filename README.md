@@ -77,14 +77,36 @@ The Lineage base is already stripped:
 No code was added to disable something that is not built. This is deliberate:
 the stock 4.14.186 tree has these features; this vendor/Lineage tree does not.
 
+## Build evidence (CI)
+
+Compiled on `ubuntu-22.04` with ZyC clang 14 (`14.0.6-20250704`), workflow
+`build-kernel.yml`, run **47749403064** (success, 13m36s):
+
+| Artifact | Details |
+| --- | --- |
+| `Image` | 36,423,696 bytes, ARM64 boot image, 4K pages, SHA-256 `bd7c884b59f783be421bc6aabda7e4a09ab62cc4c0c3c89dcbb773181696df60` |
+| `f22-kernel-anykernel.zip` | 20,434,509 bytes, AnyKernel3, SHA-256 `1b3b31fdfd839dce9874b92e3a7d996a79fb074b4426da10d53cbffd6e1461a7` |
+| `System.map` | 5,937,419 bytes |
+| `.config` | `CONFIG_KSU=y`, `CONFIG_KSU_FEATURE_ADBROOT=y`, `CONFIG_KPROBES=y`, `CONFIG_BPF_SYSCALL=y`, `CONFIG_BPF_JIT=y` |
+
+Build-only settings added to keep the CI link step working and clearly
+reversible:
+
+- `f22.config`: `CONFIG_DEBUG_INFO` / `CONFIG_DEBUG_INFO_BTF` off — Ubuntu
+  22.04 pahole 1.25 cannot encode this 4.14 vmlinux (BTF error `-22`).
+  Re-enable with newer pahole if Android `bpfloader` CO-RE needs vmlinux BTF.
+- `.github/workflows/build-kernel.yml`: installs `dwarves`, invokes plain
+  `pahole -J`, uploads the hidden `.config`, and packages AnyKernel3.
+
 ## Status
 
-- Source pushed; CI build configured.
-- **Not yet built or boot-tested.** No working/stable claims until a build log
-  and on-device boot/logcat exist.
+- **Builds successfully in CI; not yet boot-tested.** No working/stable claims
+  until on-device boot/logcat exist.
+- Flash `f22-kernel-anykernel.zip` in TWRP over the installed boot image
+  (AnyKernel patches the existing ramdisk; no boot.img is rebuilt here).
 - KernelSU userspace app version must match SukiSU-Ultra; root is not tested.
-- BPF port is source-level only until built and checked against Android's
-  `bpfloader` logs.
+- BPF port is built but runtime behavior is untested until boot + `bpfloader`
+  logs are collected.
 
 ## Reference
 
