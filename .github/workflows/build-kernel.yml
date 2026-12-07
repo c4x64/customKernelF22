@@ -99,4 +99,4 @@ jobs:
         with:
           name: f22-kernel-anykernel
           if-no-files-found: error
-          path: src/../f22-kernel-anykernel.zip
+          path: f22-kernel-anykernel.zip
