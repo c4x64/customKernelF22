@@ -150,12 +150,6 @@
 
 #include "net-sysfs.h"
 
-/* 4.14 compatibility */
-static inline bool skb_is_tc_redirected(const struct sk_buff *skb)
-{
-	return false;
-}
-
 /* Instead of increasing this, you should create a hash table. */
 #define MAX_GRO_SKBS 8
 
@@ -4244,7 +4238,7 @@ static u32 netif_receive_generic_xdp(struct sk_buff *skb,
 	/* Reinjected packets coming from act_mirred or cpumap should
 	 * not get XDP generic processing a second time.
 	 */
-	if (skb_is_tc_redirected(skb) || skb_is_redirected(skb))
+	if (skb_is_redirected(skb))
 		return XDP_PASS;
 
 	/* XDP packets must be linear and must have sufficient headroom
@@ -4751,19 +4745,6 @@ another_round:
 	skb->skb_iif = skb->dev->ifindex;
 
 	__this_cpu_inc(softnet_data.processed);
-
-	if (static_branch_unlikely(&generic_xdp_needed_key)) {
-		int ret2;
-
-		preempt_disable();
-		ret2 = do_xdp_generic(rcu_dereference(skb->dev->xdp_prog), skb);
-		preempt_enable();
-
-		if (ret2 != XDP_PASS) {
-			ret = NET_RX_DROP;
-			goto out;
-		}
-	}
 
 	if (skb->protocol == cpu_to_be16(ETH_P_8021Q) ||
 	    skb->protocol == cpu_to_be16(ETH_P_8021AD)) {
