@@ -51,6 +51,9 @@ jobs:
           ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/f22.config
           make O=out ARCH=arm64 CC="$CC" olddefconfig
           grep -E "CONFIG_KSU|CONFIG_KPROBES|CONFIG_BPF_SYSCALL|CONFIG_BPF_JIT|CONFIG_SECURITY_DEFEX" out/.config || true
+          grep -E "CONFIG_MTK_GPU_VERSION" out/.config
+          grep -q 'CONFIG_MTK_GPU_VERSION="mali bifrost r25p0"' out/.config || {
+            echo "GPU DDK drift: F22 vendor userspace expects bifrost r25p0"; exit 1; }
 
       - name: Build Image
         working-directory: src
